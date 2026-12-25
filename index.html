@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שקשוקה הרובוט</title>
+<meta name="claude:search" content="Interactive talking robot show for young children, in Hebrew, voiced by a child. A cartoon robot with round glasses is switched on, speaks, cries, laughs and dances on command, sorts home appliances, visits places where robots work, turns into amusement park rides, runs a robot-or-human quiz and lets children build their own robot. Bright tomato red, egg white and yolk yellow scenes with big buttons.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500..900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1F2A44;--wall:#E4512B;--floor:#B93A1B;--yolk:#FFC233;--white:#FFFBF0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:500 18px/1.45 Rubik,Arial,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,3.7vw,54px);line-height:1.05;font-weight:900;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:5px solid #3D8BD9;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;overflow:hidden;background:var(--wall);transition:background .6s}
+#back{position:absolute;inset:0;width:100%;height:100%}
+#show{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(12px,3vw,56px);align-items:center;padding:20px max(4vw,16px);max-width:1500px;width:100%;margin:auto;height:100%}
+#stage{height:96%;max-height:820px;display:grid;place-items:center;position:relative}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#panel{display:grid;gap:18px;align-content:center;max-height:100%;overflow-y:auto;padding:8px}
+#say{background:var(--white);border-radius:32px;padding:clamp(18px,2.4vw,34px);display:grid;gap:14px;position:relative;box-shadow:0 10px 0 #1F2A4433}
+#say p{margin:0;font-size:clamp(20px,2.1vw,30px);line-height:1.35}
+#acts{display:flex;flex-wrap:wrap;gap:12px}
+.b{border:0;border-radius:22px;background:var(--yolk);padding:14px 24px;min-height:60px;font-weight:800;font-size:clamp(18px,1.7vw,25px);box-shadow:0 6px 0 #0000003d;transition:transform .12s,box-shadow .12s}
+.b:active{transform:translateY(5px);box-shadow:0 1px 0 #0000003d}
+.b.big{font-size:clamp(22px,2.4vw,34px);padding:20px 38px}
+.b.w{background:var(--white)}
+.b.on{background:var(--ink);color:var(--white)}
+#bar{position:relative;display:flex;align-items:center;gap:10px;padding:10px max(16px,2vw) 14px;background:#0003}
+#dots{flex:1;display:flex;justify-content:center;gap:4px}
+#dots button{flex:0 1 34px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+#dots i{width:14px;height:14px;border-radius:9px;background:#fff9;transition:width .25s}
+#dots [aria-current] i{background:var(--yolk);width:28px}
+.n{border:0;border-radius:18px;min-height:52px;padding:0 24px;font-weight:800;background:var(--white)}
+.n.go{background:var(--yolk)}
+.n:disabled{opacity:.4}
+@media(max-width:760px),(orientation:portrait){#show{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px;padding:10px 14px}#panel{align-content:start;gap:12px;max-height:54vh;padding:2px 2px 10px}#acts{gap:8px}.b{padding:8px 14px;min-height:46px;font-size:17px;border-radius:17px}.b.big{padding:12px 24px;font-size:21px}#say{border-radius:22px;padding:14px 18px;gap:6px}#say p{font-size:18px}#bar{gap:6px;padding-inline:10px}.n{padding:0 13px}#full{display:none}#dots{gap:0}#dots i{width:9px;height:9px}#dots [aria-current] i{width:15px}}
+/* robot life */
+.o{transform-box:fill-box;transform-origin:center}
+.bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-9px)}}
+.lids{transform:scaleY(0);transform-box:fill-box;transform-origin:top;animation:blink 4.6s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+.ant{transform-origin:260px 72px;animation:sway 2.2s ease-in-out infinite}@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.aR{transform-origin:380px 430px;animation:wave 1.5s ease-in-out infinite}@keyframes wave{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
+.aL{transform-origin:140px 430px;animation:wave 2.4s ease-in-out infinite}
+.head{transform-origin:260px 334px}.m{display:none}.m.s{display:block}
+.talk .m{display:none}.talk .m.t{display:block;transform-box:fill-box;transform-origin:center;animation:yap .26s ease-in-out infinite alternate}@keyframes yap{from{transform:scaleY(.25)}to{transform:scaleY(1.1)}}
+.talk .ball{animation:glow .5s infinite alternate}@keyframes glow{to{fill:#FFC233}}
+.tear{display:none}
+.off .lids{animation:none;transform:scaleY(1)}.off .bob,.off .ant,.off .aR,.off .aL{animation:none}.off .head{transform:translateY(14px) rotate(7deg)}.off .aR{transform:rotate(68deg)}.off .led{fill:#8E9BB3}
+.cry .tear{display:block;animation:drip .8s linear infinite}.cry .tear.q{animation-delay:.4s}@keyframes drip{to{transform:translateY(250px);opacity:0}}.cry .head{animation:shake .5s infinite}.cry .m.s,.cry.talk .m.t{display:none}.cry .m.c{display:block}
+@keyframes shake{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.laugh .bob{animation-duration:.32s}.laugh .head{animation:shake .32s infinite}
+.dance .bob{animation:dance .9s ease-in-out infinite}@keyframes dance{0%,100%{transform:translate(-34px,0) rotate(-8deg)}25%{transform:translate(0,-34px)}50%{transform:translate(34px,0) rotate(8deg)}75%{transform:translate(0,-34px)}}.dance .bob{transform-origin:260px 690px}.dance .aR,.dance .aL{animation:flail .45s infinite alternate}@keyframes flail{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+.joy .bob{animation:jump .55s ease-out infinite}@keyframes jump{50%{transform:translateY(-80px)}}.joy .aR,.joy .aL{animation:flail .25s infinite alternate}
+.spin .head{animation:hs 1s linear infinite}@keyframes hs{50%{transform:scaleX(-1)}}
+.hit{cursor:pointer}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}
+</style>
+<div id="app"><svg id="back" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1600 900"></svg>
+<main id="show"><section id="panel"><div id="say" aria-live="polite"><h1 id="ttl">שקשוקה ישן</h1><p id="txt">גיא המציא רובוט. צריך רק להדליק אותו.</p></div><div id="acts"></div></section><div id="stage"></div></main>
+<nav id="bar" aria-label="מעבר בין חלקים"><button class="n" id="prev">הקודם</button><button class="n x" id="voice">קול</button><div id="dots"></div><button class="n x" id="full">מסך מלא</button><button class="n" id="again">שוב</button><button class="n go" id="next">הבא</button></nav></div>
+<style>
+#dlg{border:0;border-radius:28px;background:var(--white);color:var(--ink);width:min(680px,94vw);max-height:88vh;padding:26px;overflow:auto}#dlg::backdrop{background:#1F2A44b3}
+#dlg h2{margin:0 0 6px;font-size:28px}#dlg p{margin:0 0 14px}#dlg li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-top:2px solid #e6dcc4;font-size:16px}#dlg ul{list-style:none;margin:0;padding:0}
+#dlg .s{border:0;border-radius:14px;min-height:44px;padding:8px 14px;background:var(--yolk);font-weight:700;display:inline-grid;place-items:center;cursor:pointer}#dlg .s.del{background:#f3d3c8}#dlg input[type=file]{position:absolute;opacity:0;width:1px;height:1px}#dlg label:focus-within{outline:4px solid #3D8BD9}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.row .s[aria-pressed=true]{background:var(--ink)!important;color:var(--white)}
+#nm{border:4px solid var(--ink);border-radius:16px;padding:6px 14px;font-size:19px;font-weight:700;width:100%;background:#fff}
+.opt{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px;width:100%}.opt b{font-size:17px;line-height:1.15}.opt div{display:flex;flex-wrap:wrap;gap:8px}.opt .b{min-height:44px;padding:6px 13px;font-size:17px}@media(max-width:480px){#dots{visibility:hidden}.opt{grid-template-columns:62px minmax(0,1fr)}.opt b{font-size:15px}}
+</style>
+<dialog id="dlg"><h2>הקול של שקשוקה</h2><p id="vinfo"></p><div class="row" id="modes"></div><h2>החלפת משפט</h2><p>אפשר להחליף משפט בהקלטה אחרת. הקובץ מקבל אפקט רובוט ונשמר רק בדפדפן הזה.</p><ul id="recs"></ul><div class="row" style="margin:16px 0 0"><button class="s" id="close">סגירה</button></div></dialog>
+<script>
+{
+const $=q=>document.querySelector(q),D='#1F2A44',K=`stroke="${D}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
+const headSVG=(id='')=>`<rect x="72" y="170" width="40" height="74" rx="16" fill="#F2A33A" ${K}/><rect x="408" y="170" width="40" height="74" rx="16" fill="#F2A33A" ${K}/>
+<rect x="104" y="72" width="312" height="262" rx="72" fill="#D5DEEA" ${K}/><path d="M150 322Q104 300 108 240V300Q116 330 176 330H344Q404 330 412 280V220Q400 310 330 316H190Q166 316 150 322Z" fill="#B4C1D3"/>
+<path d="M112 138Q120 78 176 76H344Q400 78 408 138Q340 112 290 126Q210 106 112 138Z" fill="#3A2A22"/>
+<circle cx="196" cy="202" r="46" fill="#fff" stroke="#8C7BA0" stroke-width="10"/><circle cx="324" cy="202" r="46" fill="#fff" stroke="#8C7BA0" stroke-width="10"/><path d="M242 198Q260 186 278 198" fill="none" stroke="#8C7BA0" stroke-width="10"/>
+<g class="pup"><circle cx="196" cy="202" r="18" fill="${D}"/><circle cx="324" cy="202" r="18" fill="${D}"/><circle cx="203" cy="195" r="6" fill="#fff"/><circle cx="331" cy="195" r="6" fill="#fff"/></g>
+<g class="lids" fill="#B4C1D3"><path d="M155 202a41 41 0 0 1 82 0a41 41 0 0 1 -82 0M283 202a41 41 0 0 1 82 0a41 41 0 0 1 -82 0"/></g>
+<path class="m s" d="M212 268Q260 316 308 268Z" fill="#fff" ${K}/><ellipse class="m t" cx="260" cy="286" rx="42" ry="22" fill="#8E2B1B" ${K}/><path class="m c" d="M215 304Q260 258 305 304" fill="none" ${K}/>
+<path class="tear" d="M176 250q-20 32 0 42q20 -10 0 -42Z" fill="#3D8BD9"/><path class="tear q" d="M344 250q-20 32 0 42q20 -10 0 -42Z" fill="#3D8BD9"/>`;
+const robot=()=>`<svg id="bot" viewBox="20 0 480 720" role="img" aria-label="שקשוקה, רובוט עם משקפיים עגולים"><ellipse cx="260" cy="704" rx="170" ry="16" fill="#0003"/><g class="bob">
+<g class="aL hit" data-p="arm"><path d="M140 430Q60 470 84 570" fill="none" stroke="#8E9BB3" stroke-width="34" stroke-linecap="round"/><circle cx="84" cy="582" r="30" fill="#F2A33A" ${K}/></g>
+<g class="aR hit" data-p="arm"><path d="M380 430Q470 400 462 300" fill="none" stroke="#8E9BB3" stroke-width="34" stroke-linecap="round"/><circle cx="462" cy="286" r="30" fill="#F2A33A" ${K}/></g>
+<rect x="186" y="590" width="48" height="84" fill="#8E9BB3"/><rect x="286" y="590" width="48" height="84" fill="#8E9BB3"/><rect x="160" y="662" width="86" height="42" rx="20" fill="${D}"/><rect x="274" y="662" width="86" height="42" rx="20" fill="${D}"/><rect x="234" y="325" width="52" height="60" fill="#8E9BB3"/>
+<g class="hit" data-p="heart"><rect x="134" y="368" width="252" height="232" rx="44" fill="#6F8F78" ${K}/><path d="M138 540Q260 590 382 540V560Q378 596 342 596H178Q142 596 138 560Z" fill="#587560"/></g>
+<g class="hit" data-p="battery"><rect x="182" y="426" width="156" height="112" rx="18" fill="#F4F1E4" ${K}/><circle class="led" cx="216" cy="462" r="13" fill="#E4512B"/><circle class="led" cx="260" cy="462" r="13" fill="#FFC233"/><circle class="led" cx="304" cy="462" r="13" fill="#3D8BD9"/><path d="M206 506H314" stroke="${D}" stroke-width="8" stroke-linecap="round" stroke-dasharray="26 15"/></g>
+<g class="head hit" data-p="brain"><g class="ant"><path d="M260 74V34" ${K}/><circle class="ball" cx="260" cy="26" r="18" fill="#E4512B" ${K}/></g>${headSVG()}<rect class="hit" data-p="eyes" x="140" y="150" width="240" height="104" fill="transparent"/></g><g id="prop"></g></g></svg>`;
+
+/* words */
+const L={wake:'ביפ בופ! היי ילדים! אני רובוט, וקוראים לי שקשוקה. גיא המציא אותי!',why:'למה דווקא שקשוקה? תשאלו את גיא!',
+what:'רובוט הוא מכונה שעושה עבודה לבד, לפי הוראות שבני אדם נתנו לה.',word:'המילה רובוט נולדה בהצגת תיאטרון, לפני יותר ממאה שנה. היא באה ממילה בצ׳כית שפירושה עבודה קשה. אז כן, אני עובד קשה!',
+diff:'יש לי ידיים, יש לי רגליים, יש לי אפילו משקפיים. אז במה אני שונה מכם? מה אתם חושבים?',
+heart:'אין לי לב! בפנים יש לי רק מנועים, ברגים וחוטים.',brain:'יש לי מוח של מחשב. שם נמצאות כל ההוראות שלי.',eyes:'יש לי חיישנים. הם כמו עיניים ואוזניים, ובזכותם אני לא מתנגש בקיר.',battery:'אני לא אוכל ולא ישן. כשהסוללה נגמרת, מחברים אותי למטען!',arm:'הידיים שלי זזות בעזרת מנועים. כיף!',
+cmd:'אני עושה רק מה שאומרים לי. תנו לי הוראה!',cry:'בוהו הו הו! אני בוכה! אבל בפנים אני לא עצוב. רק מילאתי הוראה.',laugh:'חה חה חה! הי הי הי! אני צוחק כי ביקשתם.',joy:'וואו! איזה כיף! ביפ ביפ ביפ!',dance:'מפעיל תוכנית ריקוד! טה דה, טה דה, טה דה!',spin:'אוי אוי אוי, הראש שלי מסתובב!',sleep:'סוללה חלשה. לילה טוב.',
+home:'יש לי קרובי משפחה אצלכם בבית! מי מהם רובוט? קודם מצביעים, ואז לוחצים.',vac:'אני חבר אמיתי שלו! השואב הוא רובוט. הוא מרגיש כיסא ומחליט לאן לפנות.',mow:'גם המכסחת היא רובוט! היא נוסעת לבד בגינה וחוזרת להיטען.',wash:'מכונת הכביסה היא בת דודה שלנו. היא עובדת לבד לפי תוכנית, אבל היא לא מסתובבת בבית ומחליטה לאן ללכת. לכן קוראים לה מכונה אוטומטית.',dish:'גם המדיח הוא בן דוד של הרובוטים. הוא שוטף ומייבש לבד לפי תוכנית. מכונה אוטומטית!',
+where:'החברים שלי עובדים בכל מיני מקומות. לאן ניסע?',space:'שלוש, שתיים, אחת! יש רובוטים שנוסעים על מאדים ומצלמים אותו.',sea:'בלוּפ בלוּפ! יש רובוטים שצוללים לעומק הים, למקום חשוך מאוד.',hosp:'בבית החולים יש רובוטים שעוזרים לרופאים בניתוחים. הרופא מפעיל אותם.',food:'מי הזמין שקשוקה? יש מסעדות שבהן רובוט מביא את האוכל לשולחן.',fact:'במפעל רובוטים מרכיבים מכוניות. הם לא מתעייפים אף פעם!',
+park:'ועכשיו הסוד שלי. גיא המציא אותי כך שבכל רגע אני יכול להפוך למתקן בלונה פארק! נו, לאיזה מתקן להפוך?',wheel:'ביפ, בופ, הופ! אני גלגל ענק!',coaster:'תחזיקו חזק! אני רכבת הרים!',carousel:'סיבוב, ועוד סיבוב! אני קרוסלה!',
+game:'אני אומר משפט, ואתם מחליטים: רובוט או בן אדם?',yes:'נכון! ביפ ביפ, כל הכבוד!',no:'אופס! נסו שוב. גם רובוטים טועים לפעמים.',win:'סיימתם! אתם מומחים לרובוטים!',
+make:'עכשיו אתם הממציאים! איזה רובוט נבנה?',bye:'יש לכם משהו שאין לי: דמיון. גיא דמיין אותי, והנה אני כאן! אולי יום אחד גם אתם תמציאו רובוט. ביפ בופ, להתראות!'};
+const Q=[['אני מתרגש כשאני פוגש חבר',0],['אני צריך מטען',1],['אני חולם בלילה',0],['אני אף פעם לא רעב',1],['אני אוהב את אמא ואבא',0],['יש לי ברגים בבטן',1]];
+
+Q.forEach((q,i)=>L['q'+i]=q[0]);
+/* sound */
+let ac,tok=0,src,mode='auto',recs={},db,timer;
+const A=()=>{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();return ac};
+const beep=(f,t=0,d=.12,type='square',v=.07)=>{try{const a=A(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(a.destination);o.start(s);o.stop(s+d)}catch{}};
+const tune=n=>n.forEach((f,i)=>beep(f,i*.12,.16,'triangle',.14));
+const heb=()=>window.speechSynthesis?.getVoices().find(v=>/^(he|iw)/i.test(v.lang));
+window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{if($('#dlg').open)voices()});
+const bot=()=>$('#stage svg');
+function hush(){tok++;clearInterval(timer);try{speechSynthesis.cancel()}catch{}try{src?.stop()}catch{}src=null;bot()?.classList.remove('talk')}
+let last='wake',lastFx='';
+function say(id,text){hush();const my=tok,t=text??L[id];last=id;lastText=text;$('#txt').textContent=t;bot()?.classList.add('talk');
+ const end=()=>{if(my==tok){clearInterval(timer);bot()?.classList.remove('talk')}};
+ if(mode=='mute'){setTimeout(end,t.length*65);return}
+ if(mode=='auto'&&!text&&recs[id]){play(recs[id],end,my,true);return}
+ if(mode=='auto'&&!text&&V.has(id)){play(V.get(id),end,my,false);return}
+ const v=heb();
+ if(v&&mode=='tts'){const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.pitch=.55;u.rate=.95;u.onend=u.onerror=end;keep=u;speechSynthesis.speak(u);setTimeout(end,t.length*130+3000)}
+ else{let i=0;const n=Math.ceil(t.length/2.2);timer=setInterval(()=>{if(my!=tok||i++>n)return end();if(i%5)beep(180+Math.random()*320,0,.09,'square',.045)},120)}}
+let keep,lastText;
+const V=new Map();for(const k of Object.keys(L))V.set(k,fetch('v/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}));V.forEach((p,k)=>p.catch(()=>V.delete(k)));
+async function play(blob,end,my,fx){try{const a=A(),buf=await a.decodeAudioData(await (await blob).arrayBuffer());if(my!=tok)return;if(!fx){const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.onended=end;src=s;s.start();return}const s=a.createBufferSource(),ring=a.createGain(),o=a.createOscillator(),dry=a.createGain(),dl=a.createDelay(),dg=a.createGain(),out=a.createDynamicsCompressor();
+ s.buffer=buf;ring.gain.value=0;o.frequency.value=55;o.connect(ring.gain);dry.gain.value=.5;dl.delayTime.value=.013;dg.gain.value=.6;s.connect(ring).connect(out);s.connect(dry).connect(out);s.connect(dl).connect(dg).connect(out);out.connect(a.destination);o.start();s.onended=()=>{o.stop();end()};src=s;s.start()}catch{end();$('#txt').textContent+=' (ההקלטה לא נפתחה)'}}
+
+/* scenes */
+const btn=(a,t,c='')=>`<button class="b ${c}" data-a="${a}">${t}</button>`;
+const S=[
+{t:'שקשוקה ישן',c:['#22385F','#182947'],h:()=>btn('on','להדליק את שקשוקה','big'),go(){mood('off');$('#txt').textContent='גיא המציא רובוט. צריך רק להדליק אותו.'}},
+{t:'מה זה רובוט?',c:['#E4512B','#B93A1B'],s:'what',h:()=>btn('say:word','מאיפה המילה?')+btn('say:why','למה שקשוקה?')},
+{t:'במה אני שונה מכם?',c:['#2F7F86','#215E64'],s:'diff',h:()=>[['heart','לב'],['brain','ראש'],['eyes','עיניים'],['battery','סוללה'],['arm','ידיים']].map(x=>btn('say:'+x[0],x[1])).join('')},
+{t:'תנו לי הוראה!',c:['#F29A2E','#C97310'],s:'cmd',h:()=>[['cry','תבכה'],['laugh','תצחק'],['joy','תתלהב'],['dance','תרקוד'],['spin','תסובב ראש'],['sleep','תישן']].map(x=>btn('do:'+x[0],x[1],'w')).join('')},
+{t:'מי מאיתנו רובוט?',c:['#4C8FD0','#2F6BA6'],s:'home',art:()=>homeSVG(),h:()=>[['wash','מכונת כביסה'],['dish','מדיח'],['vac','שואב'],['mow','מכסחת']].map(x=>btn('home:'+x[0],x[1])).join('')},
+{t:'איפה פוגשים רובוטים?',c:['#E4512B','#B93A1B'],s:'where',h:()=>[['space','לחלל'],['sea','לעומק הים'],['hosp','לבית החולים'],['food','למסעדה'],['fact','למפעל']].map(x=>btn('go:'+x[0],x[1])).join('')},
+{t:'הכוח הסודי שלי',c:['#7A3E8E','#572868'],s:'park',h:()=>[['wheel','גלגל ענק'],['coaster','רכבת הרים'],['carousel','קרוסלה'],['back','לחזור לרובוט']].map(x=>btn('ride:'+x[0],x[1],x[0]=='back'?'w':'')).join('')},
+{t:'רובוט או בן אדם?',c:['#2F7F86','#215E64'],s:'game',h:()=>btn('q','מתחילים','big'),go(){qi=-1}},
+{t:'ממציאים רובוט',c:['#F29A2E','#C97310'],s:'make',art:()=>madeSVG(),h:()=>makeUI()},
+{t:'להתראות!',c:['#E4512B','#B93A1B'],s:'bye',h:()=>btn('party','קונפטי!','big')+btn('restart','מההתחלה','w'),go(){party()}}];
+let at=0,qi=-1,awake=false,raf,M={head:0,col:0,legs:0,job:0,name:''};
+const mood=m=>{const b=bot();if(!b)return;b.classList.remove('off','cry','laugh','joy','dance','spin');if(m)b.classList.add(m)};
+const EGG='M300 470C230 300 420 150 620 190C760 90 1010 110 1080 250C1290 270 1390 480 1260 620C1250 790 990 850 850 780C690 880 430 830 400 690C300 650 270 560 300 470Z';
+function paint(c,extra){$('#app').style.background=c[0];$('#back').innerHTML=extra??`<rect y="720" width="1600" height="180" fill="${c[1]}"/><g transform="translate(-250 -20)"><path d="${EGG}" fill="#0002" transform="translate(16 22)"/><path d="${EGG}" fill="#FFFBF0"/><circle cx="770" cy="490" r="215" fill="#FFC233"/><path d="M600 420Q640 320 750 310" fill="none" stroke="#FFE9A8" stroke-width="22" stroke-linecap="round"/></g>`+[[1180,130,40],[1480,250,62],[1330,790,34],[1540,620,26],[1040,70,20]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff1f"/>`).join('')}
+function stage(h){cancelAnimationFrame(raf);$('#stage').innerHTML=h}
+function show(i,quiet){hush();document.querySelectorAll('.conf').forEach(c=>c.remove());at=Math.max(0,Math.min(S.length-1,i));const s=S[at];paint(s.c);stage(s.art?s.art():robot());$('#ttl').textContent=s.t;$('#acts').innerHTML=s.h();$('#panel').scrollTop=0;
+ $('#dots').innerHTML=S.map((x,j)=>`<button data-a="to:${j}" aria-label="${x.t}" ${j==at?'aria-current="step"':''}><i></i></button>`).join('');$('#prev').disabled=!at;$('#next').disabled=at==S.length-1;
+ if(s.s)quiet?$('#txt').textContent=L[s.s]:say(s.s);s.go?.()}
+const ac1=(id)=>{document.querySelectorAll('#acts .b').forEach(b=>b.classList.toggle('on',b.dataset.a.endsWith(':'+id)))};
+
+/* home */
+const homeSVG=()=>`<svg viewBox="0 0 640 640" role="img" aria-label="מכונת כביסה, מדיח, שואב רובוטי ומכסחת רובוטית">
+<g class="hit" data-a="home:wash" id="i-wash"><rect x="50" y="30" width="230" height="260" rx="22" fill="#FFFBF0" ${K}/><path d="M50 92H280" ${K}/><circle cx="90" cy="61" r="12" fill="#E4512B"/><circle cx="165" cy="188" r="76" fill="#9CCBEF" ${K}/><g class="o sp"><path d="M165 130q50 20 30 70q-40 40-70 0q-10-50 40-70" fill="#E4512B"/><path d="M120 180q40-30 80 10q-20 50-60 40z" fill="#FFC233"/><circle cx="165" cy="188" r="68" fill="none"/></g></g>
+<g class="hit" data-a="home:dish" id="i-dish"><rect x="360" y="30" width="230" height="260" rx="22" fill="#D5DEEA" ${K}/><path d="M360 92H590M420 61H530" ${K}/><rect x="385" y="115" width="180" height="150" rx="12" fill="#3F5E86"/><g fill="#FFFBF0" ${K}><circle cx="425" cy="205" r="32"/><circle cx="475" cy="205" r="32"/><circle cx="525" cy="205" r="32"/></g><g class="drops" fill="#9CCBEF"><circle cx="410" cy="135" r="8"/><circle cx="460" cy="145" r="8"/><circle cx="510" cy="132" r="8"/><circle cx="545" cy="148" r="8"/></g></g>
+<g class="hit" data-a="home:vac" id="i-vac"><ellipse cx="165" cy="596" rx="125" ry="12" fill="#0003"/><g class="mv"><path d="M45 520Q45 440 165 440T285 520V560Q285 586 250 586H80Q45 586 45 560Z" fill="${D}"/><ellipse cx="165" cy="510" rx="120" ry="64" fill="#8E9BB3" ${K}/><circle cx="165" cy="492" r="24" fill="#FFC233" ${K}/><circle cx="120" cy="552" r="8" fill="#fff"/><circle cx="210" cy="552" r="8" fill="#fff"/></g></g>
+<g class="hit" data-a="home:mow" id="i-mow"><path d="M345 600q8-40 16 0q8-50 16 0q8-36 16 0q8-50 16 0q8-40 16 0q8-50 16 0q8-36 16 0q8-50 16 0q8-40 16 0q8-50 16 0q8-36 16 0q8-50 16 0q8-40 16 0q8-50 16 0q8-36 16 0" fill="#3E8E5A"/><g class="mv"><path d="M370 560V510Q385 430 470 430H540Q600 440 600 560Z" fill="#E4512B" ${K}/><path d="M400 505Q415 462 475 460" fill="none" stroke="#FFB49E" stroke-width="10" stroke-linecap="round"/><circle cx="425" cy="566" r="34" fill="${D}"/><circle cx="425" cy="566" r="13" fill="#FFC233"/><circle cx="550" cy="572" r="27" fill="${D}"/><circle cx="550" cy="572" r="10" fill="#FFC233"/></g></g>
+<g id="tag"></g></svg>`;
+const TAG={wash:[165,320,'מכונה אוטומטית'],dish:[475,320,'מכונה אוטומטית'],vac:[165,410,'רובוט!'],mow:[475,400,'רובוט!']};
+function home(k){document.querySelectorAll('[id^=i-]').forEach(g=>g.classList.toggle('run',g.id=='i-'+k));const [x,y,t]=TAG[k],r=t=='רובוט!';$('#tag').innerHTML=`<g class="pop o"><rect x="${x-130}" y="${y-32}" width="260" height="58" rx="29" fill="${r?'#FFC233':'#FFFBF0'}" ${K}/><text x="${x}" y="${y+8}" text-anchor="middle" font-size="30" font-weight="800" fill="${D}">${t}</text></g>`;ac1(k);tune(r?[392,523,659]:[330,294]);say(k)}
+
+/* places */
+const stars=Array.from({length:46},(_,i)=>`<circle cx="${i*379%1600}" cy="${i*223%700}" r="${2+i%4}" fill="#fff"/>`).join('');
+const bub=Array.from({length:18},(_,i)=>`<circle class="bubl" style="animation-delay:-${i*.43}s" cx="${60+i*89}" cy="920" r="${9+i*7%22}" fill="none" stroke="#ffffff88" stroke-width="5"/>`).join('');
+const PL={space:[['#15152E','#B5502F'],`${stars}<circle cx="1330" cy="170" r="90" fill="#3D8BD9"/><path d="M1270 130q50-40 80 0t60 30q-30 50-80 30t-60-60" fill="#5FB27A"/><path d="M0 740Q400 660 800 730T1600 700V900H0Z" fill="#B5502F"/><ellipse cx="1150" cy="800" rx="110" ry="24" fill="#8F3A1F"/><ellipse cx="180" cy="830" rx="80" ry="18" fill="#8F3A1F"/>`,`<circle cx="260" cy="196" r="226" fill="#bfe3ff33" stroke="#fff" stroke-width="10"/><path d="M110 110Q140 50 210 26" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/>`],
+sea:[['#0E5C86','#0A3F5E'],`<path d="M0 760Q300 700 700 770T1600 740V900H0Z" fill="#C9A66B"/>${bub}<g class="fish"><path d="M1180 250q70-60 150 0l50-40v80l-50-40q-80 60-150 0Z" fill="#F2A33A"/><circle cx="1215" cy="244" r="8" fill="${D}"/></g><g class="fish f2"><path d="M1000 620q50-44 110 0l36-30v60l-36-30q-60 44-110 0Z" fill="#E4512B"/><circle cx="1026" cy="615" r="6" fill="${D}"/></g><path d="M90 780q-50-110 0-190t0-150M150 790q50-90 0-170t10-120" fill="none" stroke="#2F9A6A" stroke-width="26" stroke-linecap="round"/>`,`<path d="M448 200H486V40" fill="none" stroke="#E4512B" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><rect x="136" y="142" width="248" height="120" rx="50" fill="#9CCBEF44" stroke="#E4512B" stroke-width="14"/>`],
+hosp:[['#A9DAD6','#7DBDB8'],`<rect y="720" width="1600" height="180" fill="#7DBDB8"/><rect x="70" y="120" width="250" height="220" rx="20" fill="#FFFBF0"/><path d="M195 170v120M135 230h120" stroke="#E4512B" stroke-width="44"/><path d="M900 260h130l34-90l50 190l44-130l26 30h400" fill="none" stroke="#2F7F86" stroke-width="12" stroke-linejoin="round"/>`,`<path d="M112 130Q120 30 260 30T408 130Z" fill="#FFFBF0" ${K}/><path d="M260 52v52M234 78h52" stroke="#E4512B" stroke-width="16"/><path d="M190 372q0 90 70 90t70-90M260 462v40" fill="none" stroke="${D}" stroke-width="12"/><circle cx="260" cy="520" r="22" fill="#D5DEEA" ${K}/>`],
+food:[['#F2B544','#A8552B'],`<rect y="720" width="1600" height="180" fill="#A8552B"/>${[200,620,1040,1460].map(x=>`<path d="M${x} 0V90" stroke="${D}" stroke-width="8"/><path d="M${x-70} 160Q${x-60} 84 ${x} 84T${x+70} 160Z" fill="#E4512B"/>`).join('')}`,`<path d="M170 92Q110 60 150 10Q190 -40 240 -8Q290 -50 340 -6Q410 0 390 56Q380 86 350 92Z" fill="#fff" ${K}/><rect x="168" y="80" width="186" height="34" rx="8" fill="#fff" ${K}/><g transform="translate(462 238)"><ellipse rx="92" ry="26" fill="${D}"/><ellipse cy="-8" rx="76" ry="19" fill="#E4512B"/><ellipse cx="-24" cy="-12" rx="28" ry="10" fill="#fff"/><circle cx="-24" cy="-15" r="9" fill="#FFC233"/><ellipse cx="30" cy="-8" rx="28" ry="9" fill="#fff"/><circle cx="30" cy="-11" r="9" fill="#FFC233"/></g>`],
+fact:[['#7E8DA6','#4E5C75'],`<rect y="720" width="1600" height="180" fill="#4E5C75"/><rect y="690" width="1600" height="40" fill="${D}"/><g class="cars">${[0,560,1120,1680].map((x,i)=>`<path d="M${x} 680v-60q10-20 60-24l50-56h130l60 56q60 4 60 34v50Z" fill="${['#E4512B','#FFC233','#3D8BD9','#E4512B'][i]}"/><circle cx="${x+80}" cy="680" r="34" fill="${D}"/><circle cx="${x+280}" cy="680" r="34" fill="${D}"/>`).join('')}</g><path d="M1300 0v170l-150 130" fill="none" stroke="#F2A33A" stroke-width="40" stroke-linejoin="round"/>`,`<path d="M104 122Q110 10 260 10T416 122H440V142H80V122Z" fill="#FFC233" ${K}/>`]};
+function place(k){const [c,b,p]=PL[k];paint(c,b);mood();$('#prop').innerHTML=p;ac1(k);tune([262,330,392,523]);say(k)}
+
+/* rides */
+const face=(x,y,s)=>`<g transform="translate(${x-260*s} ${y-205*s}) scale(${s})">${headSVG()}</g>`;
+const C4=['#FFC233','#E4512B','#3D8BD9','#FFFBF0'];
+function ride(k){hush();if(k=='back'){stage(robot());ac1('');say('park');return}
+ if(k=='wheel'){const n=8;stage(`<svg class="pop" viewBox="0 0 700 760" role="img" aria-label="שקשוקה הוא גלגל ענק"><path d="M350 350L200 730M350 350L500 730M150 730H550" ${K} style="stroke-width:20"/><g id="w"><circle cx="350" cy="350" r="270" fill="none" stroke="${D}" stroke-width="16"/>${Array.from({length:n},(_,i)=>`<path d="M350 350L${350+270*Math.cos(i*Math.PI/4)} ${350+270*Math.sin(i*Math.PI/4)}" stroke="${D}" stroke-width="8"/>`).join('')}</g><g id="cb">${Array.from({length:n},(_,i)=>`<g><path d="M-48 0h96v28q0 28-28 28h-40q-28 0-28-28Z" fill="${C4[i%4]}" ${K}/><circle cy="-16" r="20" fill="#D5DEEA" ${K}/><circle cx="-7" cy="-18" r="4" fill="${D}"/><circle cx="7" cy="-18" r="4" fill="${D}"/></g>`).join('')}</g>${face(350,350,.5)}</svg>`);
+  loop(t=>{const a=t*.5;$('#w').setAttribute('transform',`rotate(${a*180/Math.PI} 350 350)`);[...$('#cb').children].forEach((g,i)=>g.setAttribute('transform',`translate(${350+270*Math.cos(a+i*Math.PI/4)} ${350+270*Math.sin(a+i*Math.PI/4)}) rotate(${6*Math.sin(t*3+i)})`))})}
+ if(k=='coaster'){const p='M40 620C130 620 130 170 240 170S330 600 420 600C560 600 600 330 480 320C360 320 390 600 540 600C640 600 640 420 680 420C730 420 720 690 600 690H120C40 690 -20 620 40 620Z';stage(`<svg class="pop" viewBox="0 0 740 760" role="img" aria-label="שקשוקה הוא רכבת הרים">${[90,170,240,310,380,480,580,680].map(x=>`<path d="M${x} 720V${{90:560,170:290,240:170,310:430,380:590,480:600,580:590,680:420}[x]}" stroke="#0004" stroke-width="10"/>`).join('')}<path id="tr" d="${p}" fill="none" stroke="${D}" stroke-width="20"/><path d="${p}" fill="none" stroke="#FFC233" stroke-width="7" stroke-dasharray="4 18"/><g id="cs">${[0,1,2,3].map(i=>`<g><g class="in"><path d="M-40 -44h80v22q0 20-20 20h-40q-20 0-20-20Z" fill="${C4[i]}" ${K}/>${i?`<circle cy="-62" r="21" fill="#D5DEEA" ${K}/><circle cx="-7" cy="-64" r="4" fill="${D}"/><circle cx="7" cy="-64" r="4" fill="${D}"/>`:face(0,-96,.36)}</g></g>`).join('')}</g></svg>`);
+  const tr=$('#tr'),n=tr.getTotalLength(),cs=[...$('#cs').children];let d=200,o=0;loop(t=>{const dt=Math.min(.05,t-o);o=t;const y=tr.getPointAtLength(d%n).y;d+=dt*(200+(y-150)*.75);cs.forEach((g,i)=>{const q=(d-i*92+n*2)%n,a=tr.getPointAtLength(q),b=tr.getPointAtLength((q+4)%n);g.setAttribute('transform',`translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`)})})}
+ if(k=='carousel'){const h=c=>`<path d="M0 -190V90" stroke="#FFC233" stroke-width="9"/><path d="M-48 20q-6-40 36-40h20l26-48q20-12 34 8l18 20q-4 16-22 12l-16 2l-6 40q-6 22-30 20h-34l-6 40h-14v-40Z" fill="${c}" ${K}/><path d="M28 30v44M-48 -2q-28 10-22 40" ${K} fill="none"/><circle cx="54" cy="-50" r="4" fill="${D}"/>`;
+  stage(`<svg class="pop" viewBox="0 0 700 760" role="img" aria-label="שקשוקה הוא קרוסלה"><ellipse cx="350" cy="660" rx="310" ry="62" fill="${D}"/><ellipse cx="350" cy="642" rx="310" ry="62" fill="#FFC233" ${K}/><rect x="310" y="250" width="80" height="390" fill="#6F8F78" ${K}/><g id="hs">${[0,1,2,3,4,5].map(i=>`<g>${h(C4[i%4])}</g>`).join('')}</g><path d="M40 290Q90 170 350 140Q610 170 660 290Z" fill="#E4512B" ${K}/><path d="M165 290Q200 190 350 140Q260 190 270 290ZM430 290Q440 190 350 140Q500 190 535 290Z" fill="#FFFBF0"/><path d="M40 290q31 40 62 0q31 40 62 0q31 40 62 0q31 40 62 0q31 40 62 0q31 40 62 0q31 40 62 0q31 40 62 0q31 40 62 0q31 40 62 0Z" fill="#FFC233" ${K}/>${face(350,92,.42)}</svg>`);
+  const g=$('#hs'),hs=[...g.children];loop(t=>{hs.map((e,i)=>{const a=t*.9+i*Math.PI/3,z=Math.sin(a),s=.82+.24*z;e.setAttribute('transform',`translate(${350+250*Math.cos(a)} ${510+44*z+16*Math.sin(t*3+i*2)}) scale(${z>0?-s:s} ${s})`);return[z,e]}).sort((a,b)=>a[0]-b[0]).forEach(([,e],i)=>{if(g.children[i]!=e)g.insertBefore(e,g.children[i])})})}
+ ac1(k);tune([523,659,784,1047,784,1047]);say(k)}
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+function loop(f){const t0=performance.now();const go=n=>{f((n-t0)/1000);if(!still.matches)raf=requestAnimationFrame(go)};f(0);raf=requestAnimationFrame(go)}
+
+/* game */
+function ask(){mood();qi++;if(qi>=Q.length){$('#ttl').textContent='כל הכבוד!';$('#acts').innerHTML=btn('to:7','לשחק שוב');say('win');mood('joy');party();return}
+ $('#ttl').textContent=`משפט ${qi+1} מתוך ${Q.length}`;$('#acts').innerHTML=btn('a:1','רובוט','big')+btn('a:0','בן אדם','big w');say('q'+qi)}
+function answer(v){if(+v==Q[qi][1]){mood('joy');tune([523,659,784]);say('yes');$('#acts').innerHTML=btn('q',qi+1<Q.length?'המשפט הבא':'סיום','big')}else{mood('spin');tune([220,180]);say('no');const q=qi;setTimeout(()=>{if(at==7&&qi==q&&last=='no'){mood();$('#txt').textContent=Q[q][0]}},4200)}}
+
+/* make */
+const O={head:['ראש',['מרובע','עגול','חתול']],col:['צבע',['אדום','כחול','צהוב','סגול']],legs:['איך הוא זז',['רגליים','גלגלים','טיל','כנפיים']],job:['מה הוא יודע',['לסדר צעצועים','להכין פנקייקים','לטייל עם הכלב','לטוס לירח']]},CL=['#E4512B','#3D8BD9','#FFD45C','#9A5BB0'];
+function makeUI(){return Object.entries(O).map(([k,[t,v]])=>`<div class="opt"><b>${t}</b><div>${v.map((x,i)=>`<button class="b w ${M[k]==i?'on':''}" data-a="m:${k}:${i}" aria-pressed="${M[k]==i}">${x}</button>`).join('')}</div></div>`).join('')+`<div class="opt"><b>איך קוראים לו?</b><input id="nm" maxlength="18" autocomplete="off" aria-label="שם הרובוט"></div>`+btn('intro','שיציג את עצמו!')+btn('rnd','הפתעה','w')}
+const madeSVG=()=>{const c=CL[M.col];return`<svg id="bot" viewBox="20 0 480 720" role="img" aria-label="הרובוט שהמצאתם"><ellipse cx="260" cy="704" rx="150" ry="15" fill="#0003"/><g class="bob">
+${M.legs==3?`<g fill="#fff" ${K}><path class="aL" d="M140 430Q20 300 10 420Q0 520 140 520Z"/><path class="aR" d="M380 430Q500 300 510 420Q520 520 380 520Z"/></g>`:''}
+<g class="aL"><path d="M140 440Q70 480 88 560" fill="none" stroke="#8E9BB3" stroke-width="30" stroke-linecap="round"/><circle cx="88" cy="572" r="27" fill="#FFC233" ${K}/></g><g class="aR"><path d="M380 440Q460 410 452 320" fill="none" stroke="#8E9BB3" stroke-width="30" stroke-linecap="round"/><circle cx="452" cy="306" r="27" fill="#FFC233" ${K}/></g>
+${['','<path d="M190 600V640H330V600" fill="#8E9BB3"/><circle cx="190" cy="660" r="42" fill="'+D+'"/><circle cx="330" cy="660" r="42" fill="'+D+'"/><circle cx="190" cy="660" r="15" fill="#FFC233"/><circle cx="330" cy="660" r="15" fill="#FFC233"/>','<path d="M190 590h140l26 50H164Z" fill="#8E9BB3" '+K+'/><g class="flame"><path d="M190 644Q180 720 260 770Q340 720 330 644Z" fill="#E4512B"/><path d="M220 644Q215 690 260 724Q305 690 300 644Z" fill="#FFC233"/></g>',''][M.legs]||'<rect x="186" y="590" width="46" height="84" fill="#8E9BB3"/><rect x="288" y="590" width="46" height="84" fill="#8E9BB3"/><rect x="160" y="662" width="86" height="42" rx="20" fill="'+D+'"/><rect x="274" y="662" width="86" height="42" rx="20" fill="'+D+'"/>'}
+<rect x="234" y="320" width="52" height="70" fill="#8E9BB3"/><rect x="134" y="368" width="252" height="232" rx="${M.head==1?110:36}" fill="${c}" ${K}/><g transform="translate(260 484)">${['<rect x="-44" y="-44" width="40" height="40" fill="#fff" '+K+'/><circle cx="26" cy="-22" r="21" fill="#FFC233" '+K+'/><path d="M-24 44L0 6L24 44Z" fill="#3D8BD9" '+K+'/>','<ellipse cy="26" rx="56" ry="13" fill="#E8B25C" '+K+'/><ellipse cy="6" rx="56" ry="13" fill="#E8B25C" '+K+'/><ellipse cy="-14" rx="56" ry="13" fill="#E8B25C" '+K+'/><rect x="-13" y="-34" width="26" height="16" fill="#FFF1A8" '+K+'/>','<path d="M-44 20a18 18 0 1 1 14-30h60a18 18 0 1 1 14 30a18 18 0 1 1-14 18h-60a18 18 0 1 1-14-18Z" fill="#fff" '+K+'/>','<path d="M20 -50A52 52 0 1 0 40 40A44 44 0 0 1 20 -50Z" fill="#FFF1A8" '+K+'/>'][M.job]}</g>
+<g class="head"><g class="ant"><path d="M260 90V34" ${K}/><circle class="ball" cx="260" cy="26" r="18" fill="${c}" ${K}/></g>${M.head==2?`<path d="M116 160L120 40L210 96ZM404 160L400 40L310 96Z" fill="#D5DEEA" ${K}/>`:''}${M.head==1?`<circle cx="260" cy="205" r="140" fill="#D5DEEA" ${K}/>`:`<rect x="104" y="76" width="312" height="258" rx="${M.head?110:30}" fill="#D5DEEA" ${K}/>`}
+<circle cx="205" cy="190" r="36" fill="#fff" ${K}/><circle cx="315" cy="190" r="36" fill="#fff" ${K}/><g class="pup"><circle cx="205" cy="190" r="15" fill="${D}"/><circle cx="315" cy="190" r="15" fill="${D}"/></g>${M.head==2?`<path d="M250 226h20l-10 12ZM96 220l-50-12M96 244l-50 8M424 220l50-12M424 244l50 8" ${K}/>`:''}
+<path class="m s" d="M220 258Q260 300 300 258Z" fill="#fff" ${K}/><ellipse class="m t" cx="260" cy="272" rx="36" ry="19" fill="#8E2B1B" ${K}/></g></g></svg>`};
+function setM(k,i){M[k]=+i;stage(madeSVG());document.querySelectorAll(`[data-a^="m:${k}:"]`).forEach((b,j)=>{b.classList.toggle('on',j==i);b.ariaPressed=j==i});beep(300+i*120,0,.1,'triangle',.15)}
+function intro(){const n=$('#nm').value.trim()||'רובוט בלי שם';say('mine',`ביפ בופ! קוראים לי ${n}. אני יודע ${O.job[1][M.job]}. תודה שהמצאתם אותי!`);bot().classList.add('joy');setTimeout(()=>at==8&&mood(),2600)}
+
+function party(){if(still.matches)return;tune([523,659,784,1047]);const a=$('#app'),c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;c.className='conf';c.style.cssText='position:absolute;inset:0;pointer-events:none';a.append(c);const x=c.getContext('2d'),P=Array.from({length:130},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.7,v:150+Math.random()*220,r:Math.random()*6,c:C4[Math.random()*4|0]}));let o=performance.now(),s=o;const f=n=>{const d=Math.min(.05,(n-o)/1000);o=n;x.clearRect(0,0,c.width,c.height);for(const p of P){p.y+=p.v*d;p.r+=d*4;x.save();x.translate(p.x+Math.sin(p.r)*20,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-8,-5,16,10);x.restore()}n-s<5500?requestAnimationFrame(f):c.remove()};requestAnimationFrame(f)}
+
+/* voice dialog */
+const store=(m,f)=>new Promise(r=>{try{const t=db.transaction('v',m),q=f(t.objectStore('v'));q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch{r()}});
+try{const q=indexedDB.open('shakshuka',1);q.onupgradeneeded=()=>q.result.createObjectStore('v');q.onsuccess=async()=>{db=q.result;const k=await store('readonly',s=>s.getAllKeys())||[],v=await store('readonly',s=>s.getAll())||[];k.forEach((x,i)=>recs[x]??=v[i])}}catch{}
+function voices(){const h=heb();$('#vinfo').textContent='שקשוקה מדבר בקול של גיא. משפט בלי הקלטה, כמו הרובוט שהילדים ממציאים, מצפצף והטקסט מופיע על המסך.';
+ $('#modes').innerHTML=[['auto','הקול של גיא'],['beep','רק צפצופים'],['tts','קול מחשב'],['mute','בלי קול']].map(([k,t])=>`<button class="s" data-v="${k}" aria-pressed="${mode==k}">${t}</button>`).join('');
+ $('#recs').innerHTML=Object.entries(L).map(([k,t])=>`<li><span>${t}</span><span class="row" style="margin:0"><label class="s">${recs[k]?'החלפה':'בחירת קובץ'}<input type="file" id="f-${k}" data-f="${k}" accept="audio/*,.m4a,.mp3,.wav"></label>${recs[k]?`<button class="s" data-pl="${k}">השמעה</button><button class="s del" data-del="${k}">מחיקה</button>`:''}</span></li>`).join('')}
+$('#voice').onclick=()=>{hush();voices();$('#dlg').showModal()};$('#close').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('close',hush);
+$('#dlg').addEventListener('change',async e=>{const k=e.target.dataset.f,f=e.target.files?.[0];if(!k||!f)return;recs[k]=f;voices();await store('readwrite',s=>s.put(f,k))});
+$('#dlg').addEventListener('click',e=>{const d=e.target.dataset;if(d.v){mode=d.v;voices()}if(d.pl){hush();play(recs[d.pl],()=>{},tok)}if(d.del){delete recs[d.del];store('readwrite',s=>s.delete(d.del));voices()}});
+
+/* input */
+const F={on(){mood();awake=true;tune([262,330,392,523,784]);$('#ttl').textContent='היי, אני שקשוקה!';paint(['#E4512B','#B93A1B']);say('wake');$('#acts').innerHTML=btn('say:why','למה שקשוקה?')+btn('say:wake','עוד פעם','w');},
+ say(k){mood();if(at==2){ac1(k);beep(500,0,.1,'triangle',.15)}say(k)},do(k){mood(k=='sleep'?'off':k);if(k=='sleep')tune([392,330,262,196]);ac1(k);say(k)},home,go:place,ride,q:ask,a:answer,m:setM,intro,party,
+ rnd(){for(const k in O)setM(k,Math.random()*O[k][1].length|0);intro()},to:i=>show(+i),restart(){show(0)}};
+$('#app').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const[f,...r]=b.dataset.a.split(':');F[f](...r);return}
+ const p=e.target.closest('[data-p]');if(p){if(at==0&&bot().classList.contains('off'))return F.on();if(at==2)return F.say(p.dataset.p);tune([660,880]);mood('joy');setTimeout(()=>at!=0&&mood(),1100)}});
+$('#next').onclick=()=>at==0&&bot().classList.contains('off')?F.on():show(at+1);$('#prev').onclick=()=>show(at-1);$('#again').onclick=()=>say(last,lastText);
+$('#full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{})}catch{}};
+addEventListener('keydown',e=>{if(e.target.matches('input')||$('#dlg').open)return;if(['ArrowLeft','PageDown'].includes(e.key)&&!$('#next').disabled){e.preventDefault();$('#next').click()}if(['ArrowRight','PageUp'].includes(e.key)&&at){e.preventDefault();show(at-1)}});
+addEventListener('pointermove',e=>{const p=document.querySelector('.pup');if(!p)return;const r=p.getBoundingClientRect(),x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2,d=Math.hypot(x,y)||1,k=Math.min(17,d/12);document.querySelectorAll('.pup').forEach(q=>q.setAttribute('transform',`translate(${x/d*k} ${y/d*k})`))});
+const boot=s=>{if(s?.M)M=s.M;show(s?.at||0,true)};window.claude?.hot?.snapshot?.(()=>({at,M}));window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+<style>
+.run .sp{animation:rot 1.1s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}.run .drops{animation:drop .4s linear infinite}@keyframes drop{from{transform:translateY(-12px)}to{transform:translateY(24px)}}
+.run .mv{animation:drive 2.4s ease-in-out infinite}@keyframes drive{0%,100%{transform:translateX(0)}30%{transform:translateX(50px)}70%{transform:translateX(-40px)}}
+.bubl{animation:up 8s linear infinite}@keyframes up{to{transform:translateY(-1000px)}}.fish{animation:swim 9s ease-in-out infinite alternate}.f2{animation-duration:6s}@keyframes swim{to{transform:translateX(-420px)}}
+.cars{animation:cars 7s linear infinite}@keyframes cars{from{transform:translateX(-560px)}to{transform:translateX(0)}}
+.flame{transform-origin:260px 644px;animation:fl .35s ease-in-out infinite alternate}@keyframes fl{to{transform:scaleY(.72)}}
+</style></body></html>
