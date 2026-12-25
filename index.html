@@ -58,8 +58,8 @@ button{cursor:pointer;touch-action:manipulation}
 .joy .bob{animation:jump .55s ease-out infinite}@keyframes jump{50%{transform:translateY(-80px)}}.joy .aR,.joy .aL{animation:flail .25s infinite alternate}
 .spin .head{animation:hs 1s linear infinite}@keyframes hs{50%{transform:scaleX(-1)}}
 .f{display:none}.fs{display:block}.dim{opacity:0;transition:opacity .4s}
-.talk .fs{animation:fa .34s steps(1) infinite}.talk .ft{display:block;animation:fb .34s steps(1) infinite}@keyframes fa{50%{opacity:0}}@keyframes fb{0%{opacity:0}50%{opacity:1}}
-.cry .fs,.cry .ft{display:none!important}.cry .fc{display:block}.off .dim{opacity:.72}.off .fs{animation:none}
+.mo{display:none}.talk .fs{display:none}.talk .ft,.talk .mo{display:block}
+.cry .fs,.cry .ft,.cry .mo{display:none!important}.cry .fc{display:block}.off .dim{opacity:.72}.off .fs{animation:none}
 .hit{cursor:pointer}
 .pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}
 </style>
@@ -80,7 +80,7 @@ button{cursor:pointer;touch-action:manipulation}
 const $=q=>document.querySelector(q),D='#1F2A44',K=`stroke="${D}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
 const headSVG=()=>`<rect x="150" y="300" width="220" height="44" rx="22" fill="#8E9BB3" ${K}/><circle cx="168" cy="322" r="9" fill="#F2A33A"/><circle cx="352" cy="322" r="9" fill="#F2A33A"/>
 <circle cx="260" cy="196" r="152" fill="#CFE6F7" ${K}/>
-<g class="fc0"><image class="f fs" href="face-smile.webp" x="135" y="62" width="250" height="284"/><image class="f ft" href="face-talk.webp" x="135" y="62" width="250" height="284"/><image class="f fc" href="face-cry.webp" x="135" y="62" width="250" height="284"/></g>
+<g class="fc0"><image class="f fs" href="face-smile.webp" x="135" y="62" width="250" height="284"/><image class="f ft" href="face-base.webp" x="135" y="62" width="250" height="284"/><g class="mo" transform="translate(260.6 296)"><ellipse class="mo1" rx="13" ry="3" fill="#7A2318" stroke="#1F2A44" stroke-width="2.6"/><ellipse class="mo2" cy="2" rx="7" ry="1.5" fill="#E88A8A"/></g><image class="f fc" href="face-cry.webp" x="135" y="62" width="250" height="284"/></g>
 <circle class="dim" cx="260" cy="196" r="148" fill="#1F2A44"/>
 <path d="M150 120Q186 66 250 56" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" opacity=".75"/><circle cx="140" cy="146" r="7" fill="#fff" opacity=".75"/>
 <circle cx="260" cy="196" r="152" fill="none" ${K}/><path d="M118 250Q260 360 402 250" fill="none" stroke="#fff" stroke-width="6" opacity=".35"/>`;
@@ -108,13 +108,13 @@ const Q=[['אני מתרגש כשאני פוגש חבר',0],['אני צריך מ
 Q.forEach((q,i)=>L['q'+i]=q[0]);
 /* sound */
 let ac,tok=0,src,mode='auto',recs={},db,timer;
-const A=()=>{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();return ac};
+let an,lv=0,live=false;const A=()=>{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=1024}if(ac.state=='suspended')ac.resume();return ac};
 const beep=(f,t=0,d=.12,type='square',v=.07)=>{try{const a=A(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(a.destination);o.start(s);o.stop(s+d)}catch{}};
 const tune=n=>n.forEach((f,i)=>beep(f,i*.12,.16,'triangle',.14));
 const heb=()=>window.speechSynthesis?.getVoices().find(v=>/^(he|iw)/i.test(v.lang));
 window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{if($('#dlg').open)voices()});
 const bot=()=>$('#stage svg');
-function hush(){tok++;clearInterval(timer);try{speechSynthesis.cancel()}catch{}try{src?.stop()}catch{}src=null;bot()?.classList.remove('talk')}
+function hush(){tok++;live=false;clearInterval(timer);try{speechSynthesis.cancel()}catch{}try{src?.stop()}catch{}src=null;bot()?.classList.remove('talk')}
 let last='wake',lastFx='';
 function say(id,text){hush();const my=tok,t=text??L[id];last=id;lastText=text;$('#txt').textContent=t;bot()?.classList.add('talk');
  const end=()=>{if(my==tok){clearInterval(timer);bot()?.classList.remove('talk')}};
@@ -126,8 +126,8 @@ function say(id,text){hush();const my=tok,t=text??L[id];last=id;lastText=text;$(
  else{let i=0;const n=Math.ceil(t.length/2.2);timer=setInterval(()=>{if(my!=tok||i++>n)return end();if(i%5)beep(180+Math.random()*320,0,.09,'square',.045)},120)}}
 let keep,lastText;
 const V=new Map();for(const k of Object.keys(L))V.set(k,fetch('v/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}));V.forEach((p,k)=>p.catch(()=>V.delete(k)));
-async function play(blob,end,my,fx){try{const a=A(),buf=await a.decodeAudioData(await (await blob).arrayBuffer());if(my!=tok)return;if(!fx){const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.onended=end;src=s;s.start();return}const s=a.createBufferSource(),ring=a.createGain(),o=a.createOscillator(),dry=a.createGain(),dl=a.createDelay(),dg=a.createGain(),out=a.createDynamicsCompressor();
- s.buffer=buf;ring.gain.value=0;o.frequency.value=55;o.connect(ring.gain);dry.gain.value=.5;dl.delayTime.value=.013;dg.gain.value=.6;s.connect(ring).connect(out);s.connect(dry).connect(out);s.connect(dl).connect(dg).connect(out);out.connect(a.destination);o.start();s.onended=()=>{o.stop();end()};src=s;s.start()}catch{end();$('#txt').textContent+=' (ההקלטה לא נפתחה)'}}
+async function play(blob,end,my,fx){try{const a=A(),buf=await a.decodeAudioData(await (await blob).arrayBuffer());if(my!=tok)return;if(!fx){const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.connect(an);s.onended=()=>{live=false;end()};src=s;live=true;s.start();return}const s=a.createBufferSource(),ring=a.createGain(),o=a.createOscillator(),dry=a.createGain(),dl=a.createDelay(),dg=a.createGain(),out=a.createDynamicsCompressor();
+ s.buffer=buf;ring.gain.value=0;o.frequency.value=55;o.connect(ring.gain);dry.gain.value=.5;dl.delayTime.value=.013;dg.gain.value=.6;s.connect(ring).connect(out);s.connect(dry).connect(out);s.connect(dl).connect(dg).connect(out);out.connect(a.destination);out.connect(an);o.start();s.onended=()=>{o.stop();live=false;end()};src=s;live=true;s.start()}catch{end();$('#txt').textContent+=' (ההקלטה לא נפתחה)'}}
 
 /* scenes */
 const btn=(a,t,c='')=>`<button class="b ${c}" data-a="${a}">${t}</button>`;
@@ -228,6 +228,12 @@ $('#next').onclick=()=>at==0&&bot().classList.contains('off')?F.on():show(at+1);
 $('#full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{})}catch{}};
 addEventListener('keydown',e=>{if(e.target.matches('input')||$('#dlg').open)return;if(['ArrowLeft','PageDown'].includes(e.key)&&!$('#next').disabled){e.preventDefault();$('#next').click()}if(['ArrowRight','PageUp'].includes(e.key)&&at){e.preventDefault();show(at-1)}});
 addEventListener('pointermove',e=>{const p=document.querySelector('.pup');if(!p)return;const r=p.getBoundingClientRect(),x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2,d=Math.hypot(x,y)||1,k=Math.min(17,d/12);document.querySelectorAll('.pup').forEach(q=>q.setAttribute('transform',`translate(${x/d*k} ${y/d*k})`))});
+const tb=new Float32Array(1024);
+(function lip(t){const b=bot(),on=b&&b.classList.contains('talk');let g=0;
+ if(on){if(live&&an){an.getFloatTimeDomainData(tb);let q=0;for(let i=0;i<tb.length;i++)q+=tb[i]*tb[i];g=Math.min(1,Math.max(0,(Math.sqrt(q/tb.length)-.02)/.3))**.8}else{g=Math.max(0,Math.sin(t/70)*.5+Math.sin(t/43)*.4)}}
+ lv+=(g-lv)*(g>lv?.45:.22);
+ if(on)document.querySelectorAll('.mo').forEach(m=>{const e=m.children[0],k=m.children[1];e.setAttribute('ry',(2.2+lv*15).toFixed(1));e.setAttribute('rx',(12+lv*4).toFixed(1));k.setAttribute('cy',(lv*11).toFixed(1));k.setAttribute('ry',(1+lv*6).toFixed(1));k.setAttribute('rx',(6+lv*3).toFixed(1))});
+ requestAnimationFrame(lip)})(0);
 const boot=s=>{if(s?.M)M=s.M;show(s?.at||0,true)};window.claude?.hot?.snapshot?.(()=>({at,M}));window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
 </script>
