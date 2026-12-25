@@ -57,6 +57,9 @@ button{cursor:pointer;touch-action:manipulation}
 .dance .bob{animation:dance .9s ease-in-out infinite}@keyframes dance{0%,100%{transform:translate(-34px,0) rotate(-8deg)}25%{transform:translate(0,-34px)}50%{transform:translate(34px,0) rotate(8deg)}75%{transform:translate(0,-34px)}}.dance .bob{transform-origin:260px 690px}.dance .aR,.dance .aL{animation:flail .45s infinite alternate}@keyframes flail{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
 .joy .bob{animation:jump .55s ease-out infinite}@keyframes jump{50%{transform:translateY(-80px)}}.joy .aR,.joy .aL{animation:flail .25s infinite alternate}
 .spin .head{animation:hs 1s linear infinite}@keyframes hs{50%{transform:scaleX(-1)}}
+.f{display:none}.fs{display:block}.dim{opacity:0;transition:opacity .4s}
+.talk .fs{animation:fa .34s steps(1) infinite}.talk .ft{display:block;animation:fb .34s steps(1) infinite}@keyframes fa{50%{opacity:0}}@keyframes fb{0%{opacity:0}50%{opacity:1}}
+.cry .fs,.cry .ft{display:none!important}.cry .fc{display:block}.off .dim{opacity:.72}.off .fs{animation:none}
 .hit{cursor:pointer}
 .pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}
 </style>
@@ -75,21 +78,19 @@ button{cursor:pointer;touch-action:manipulation}
 <script>
 {
 const $=q=>document.querySelector(q),D='#1F2A44',K=`stroke="${D}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
-const headSVG=(id='')=>`<rect x="72" y="170" width="40" height="74" rx="16" fill="#F2A33A" ${K}/><rect x="408" y="170" width="40" height="74" rx="16" fill="#F2A33A" ${K}/>
-<rect x="104" y="72" width="312" height="262" rx="72" fill="#D5DEEA" ${K}/><path d="M150 322Q104 300 108 240V300Q116 330 176 330H344Q404 330 412 280V220Q400 310 330 316H190Q166 316 150 322Z" fill="#B4C1D3"/>
-<path d="M112 138Q120 78 176 76H344Q400 78 408 138Q340 112 290 126Q210 106 112 138Z" fill="#3A2A22"/>
-<circle cx="196" cy="202" r="46" fill="#fff" stroke="#8C7BA0" stroke-width="10"/><circle cx="324" cy="202" r="46" fill="#fff" stroke="#8C7BA0" stroke-width="10"/><path d="M242 198Q260 186 278 198" fill="none" stroke="#8C7BA0" stroke-width="10"/>
-<g class="pup"><circle cx="196" cy="202" r="18" fill="${D}"/><circle cx="324" cy="202" r="18" fill="${D}"/><circle cx="203" cy="195" r="6" fill="#fff"/><circle cx="331" cy="195" r="6" fill="#fff"/></g>
-<g class="lids" fill="#B4C1D3"><path d="M155 202a41 41 0 0 1 82 0a41 41 0 0 1 -82 0M283 202a41 41 0 0 1 82 0a41 41 0 0 1 -82 0"/></g>
-<path class="m s" d="M212 268Q260 316 308 268Z" fill="#fff" ${K}/><ellipse class="m t" cx="260" cy="286" rx="42" ry="22" fill="#8E2B1B" ${K}/><path class="m c" d="M215 304Q260 258 305 304" fill="none" ${K}/>
-<path class="tear" d="M176 250q-20 32 0 42q20 -10 0 -42Z" fill="#3D8BD9"/><path class="tear q" d="M344 250q-20 32 0 42q20 -10 0 -42Z" fill="#3D8BD9"/>`;
+const headSVG=()=>`<rect x="150" y="300" width="220" height="44" rx="22" fill="#8E9BB3" ${K}/><circle cx="168" cy="322" r="9" fill="#F2A33A"/><circle cx="352" cy="322" r="9" fill="#F2A33A"/>
+<circle cx="260" cy="196" r="152" fill="#CFE6F7" ${K}/>
+<g class="fc0"><image class="f fs" href="face-smile.webp" x="135" y="62" width="250" height="284"/><image class="f ft" href="face-talk.webp" x="135" y="62" width="250" height="284"/><image class="f fc" href="face-cry.webp" x="135" y="62" width="250" height="284"/></g>
+<circle class="dim" cx="260" cy="196" r="148" fill="#1F2A44"/>
+<path d="M150 120Q186 66 250 56" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" opacity=".75"/><circle cx="140" cy="146" r="7" fill="#fff" opacity=".75"/>
+<circle cx="260" cy="196" r="152" fill="none" ${K}/><path d="M118 250Q260 360 402 250" fill="none" stroke="#fff" stroke-width="6" opacity=".35"/>`;
 const robot=()=>`<svg id="bot" viewBox="20 0 480 720" role="img" aria-label="שקשוקה, רובוט עם משקפיים עגולים"><ellipse cx="260" cy="704" rx="170" ry="16" fill="#0003"/><g class="bob">
 <g class="aL hit" data-p="arm"><path d="M140 430Q60 470 84 570" fill="none" stroke="#8E9BB3" stroke-width="34" stroke-linecap="round"/><circle cx="84" cy="582" r="30" fill="#F2A33A" ${K}/></g>
 <g class="aR hit" data-p="arm"><path d="M380 430Q470 400 462 300" fill="none" stroke="#8E9BB3" stroke-width="34" stroke-linecap="round"/><circle cx="462" cy="286" r="30" fill="#F2A33A" ${K}/></g>
 <rect x="186" y="590" width="48" height="84" fill="#8E9BB3"/><rect x="286" y="590" width="48" height="84" fill="#8E9BB3"/><rect x="160" y="662" width="86" height="42" rx="20" fill="${D}"/><rect x="274" y="662" width="86" height="42" rx="20" fill="${D}"/><rect x="234" y="325" width="52" height="60" fill="#8E9BB3"/>
 <g class="hit" data-p="heart"><rect x="134" y="368" width="252" height="232" rx="44" fill="#6F8F78" ${K}/><path d="M138 540Q260 590 382 540V560Q378 596 342 596H178Q142 596 138 560Z" fill="#587560"/></g>
 <g class="hit" data-p="battery"><rect x="182" y="426" width="156" height="112" rx="18" fill="#F4F1E4" ${K}/><circle class="led" cx="216" cy="462" r="13" fill="#E4512B"/><circle class="led" cx="260" cy="462" r="13" fill="#FFC233"/><circle class="led" cx="304" cy="462" r="13" fill="#3D8BD9"/><path d="M206 506H314" stroke="${D}" stroke-width="8" stroke-linecap="round" stroke-dasharray="26 15"/></g>
-<g class="head hit" data-p="brain"><g class="ant"><path d="M260 74V34" ${K}/><circle class="ball" cx="260" cy="26" r="18" fill="#E4512B" ${K}/></g>${headSVG()}<rect class="hit" data-p="eyes" x="140" y="150" width="240" height="104" fill="transparent"/></g><g id="prop"></g></g></svg>`;
+<g class="head hit" data-p="brain"><g class="ant"><path d="M260 46V20" ${K}/><circle class="ball" cx="260" cy="14" r="16" fill="#E4512B" ${K}/></g>${headSVG()}<rect class="hit" data-p="eyes" x="140" y="150" width="240" height="104" fill="transparent"/></g><g id="prop"></g></g></svg>`;
 
 /* words */
 const L={wake:'ביפ בופ! היי ילדים! אני רובוט, וקוראים לי שקשוקה. גיא המציא אותי!',why:'למה דווקא שקשוקה? תשאלו את גיא!',
